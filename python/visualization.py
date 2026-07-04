@@ -19,7 +19,7 @@ plt.xlabel("Revenue")
 
 plt.tight_layout()
 
-plt.savefig("outputs/revenue_by_first_touch.png")
+plt.savefig("outputs/charts/revenue_by_first_touch.png", dpi=300)
 
 print("Chart saved to outputs/revenue_by_first_touch.png")
 
