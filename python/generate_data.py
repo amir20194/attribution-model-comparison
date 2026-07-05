@@ -90,8 +90,6 @@ df.to_csv("data/customer_journeys.csv", index=False)
 print("Dataset created successfully.")
 print(df.head())
 
-git status
-
 
 
 

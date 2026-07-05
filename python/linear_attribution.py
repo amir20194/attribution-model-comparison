@@ -4,33 +4,40 @@ import pandas as pd
 # Create output folder
 os.makedirs("outputs/csv", exist_ok=True)
 
-# Load data
+# Load dataset
 df = pd.read_csv("data/customer_journeys.csv")
 
 # Keep only converted customers
 converted_df = df[df["conversion"] == 1]
 
 channel_revenue = {}
+channel_orders = {}
 
 for _, row in converted_df.iterrows():
 
     journey = row["journey"].split(" > ")
 
-    credit = row["order_value"] / len(journey)
+    revenue_share = row["order_value"] / len(journey)
 
     for channel in journey:
 
-        if channel not in channel_revenue:
-            channel_revenue[channel] = 0
+        channel_revenue[channel] = channel_revenue.get(channel, 0) + revenue_share
+        channel_orders[channel] = channel_orders.get(channel, 0) + 1
 
-        channel_revenue[channel] += credit
+linear_df = pd.DataFrame({
+    "channel": channel_revenue.keys(),
+    "total_revenue": channel_revenue.values(),
+    "orders": channel_orders.values()
+})
 
-linear_df = (
-    pd.DataFrame(
-        channel_revenue.items(),
-        columns=["channel", "attributed_revenue"]
-    )
-    .sort_values("attributed_revenue", ascending=False)
+linear_df["average_order_value"] = (
+    linear_df["total_revenue"] /
+    linear_df["orders"]
+).round(2)
+
+linear_df = linear_df.sort_values(
+    by="total_revenue",
+    ascending=False
 )
 
 print("=" * 60)
@@ -44,4 +51,4 @@ linear_df.to_csv(
     index=False
 )
 
-print("\nCSV created successfully!")
+print("\nCSV saved successfully.")

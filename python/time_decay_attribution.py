@@ -7,7 +7,7 @@ os.makedirs("outputs/csv", exist_ok=True)
 # Load dataset
 df = pd.read_csv("data/customer_journeys.csv")
 
-# Keep converted customers only
+# Keep converted customers
 converted_df = df[df["conversion"] == 1]
 
 channel_revenue = {}
@@ -16,7 +16,7 @@ for _, row in converted_df.iterrows():
 
     journey = row["journey"].split(" > ")
 
-    # Increasing weights towards the last touch
+    # Higher weight to channels closer to purchase
     weights = list(range(1, len(journey) + 1))
 
     total_weight = sum(weights)
@@ -25,18 +25,23 @@ for _, row in converted_df.iterrows():
 
         revenue = row["order_value"] * (weight / total_weight)
 
-        channel_revenue[channel] = channel_revenue.get(channel, 0) + revenue
+        channel_revenue[channel] = (
+            channel_revenue.get(channel, 0) + revenue
+        )
 
 time_decay_df = (
     pd.DataFrame(
         channel_revenue.items(),
         columns=["channel", "attributed_revenue"]
     )
-    .sort_values("attributed_revenue", ascending=False)
+    .sort_values(
+        by="attributed_revenue",
+        ascending=False
+    )
 )
 
 print("=" * 60)
-print("TIME DECAY ATTRIBUTION MODEL")
+print("TIME DECAY ATTRIBUTION")
 print("=" * 60)
 
 print(time_decay_df)
